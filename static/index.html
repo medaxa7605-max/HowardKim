@@ -1,56 +1,86 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STARK SOLUTIONS | GenRank Intelligence</title>
-<meta name="description" content="GenRank.com 실측 데이터를 분석해 AI 브랜드 가시성, 경쟁사 격차, 인용 출처와 실행 과제를 제시하는 STARK SOLUTIONS.">
-<meta property="og:title" content="STARK SOLUTIONS — EARTH-1438"><meta property="og:description" content="GenRank 실데이터 기반 AI 브랜드 인텔리전스"><meta property="og:type" content="website">
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STARK SOLUTIONS | GenRank Brand Intelligence</title>
+<meta name="description" content="브랜드 담당자를 위한 GenRank 실측 기반 AI 검색 가시성 진단. 4주 언급률, 카테고리 순위, 경쟁 브랜드, 모델별 차이와 인용 출처를 분석하고 다음 실행 과제를 제안합니다.">
+<meta name="theme-color" content="#101820">
+<meta property="og:type" content="website"><meta property="og:title" content="STARK SOLUTIONS — AI 브랜드 가시성 진단">
+<meta property="og:description" content="GenRank 실측 데이터로 브랜드의 AI 검색 가시성과 개선 우선순위를 확인하세요.">
+<meta property="og:image" content="/static/og.svg">
 <style>
-:root{color-scheme:dark;--bg:#080d14;--panel:#101b27;--line:#26394b;--cyan:#58d8ee;--muted:#9db0c1;--white:#edf6fb;--gold:#e7b96b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif}
-header{padding:24px max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);background:#0b1420}
-.brand{font-size:12px;letter-spacing:.24em;color:var(--cyan)}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:8px 0}h2{font-size:20px;margin:0 0 12px}p{color:var(--muted)}main{max-width:1100px;margin:auto;padding:26px 18px 70px}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:end;margin-bottom:24px}.hero p{max-width:650px}.panel{border:1px solid var(--line);background:var(--panel);padding:20px;border-radius:12px;margin:14px 0}
-form{display:flex;gap:8px}input,select,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:12px;background:#0a121c;color:var(--white)}input{flex:1;min-width:0}button{cursor:pointer;background:var(--cyan);color:#041219;font-weight:750;border:0}button.secondary{background:#1b2b3a;color:var(--white);border:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{padding:14px;border:1px solid var(--line);border-radius:9px}.metric small{color:var(--muted);display:block}.metric strong{font-size:25px}.muted{color:var(--muted)}.tag{font-size:12px;color:var(--cyan)}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}.insight{border-left:3px solid var(--gold);padding:10px 14px;margin:10px 0;background:#18202a}.source{font-size:12px;color:var(--muted)}a{color:var(--cyan)}.hidden{display:none}.error{color:#ff9c9c;white-space:pre-wrap}.status{color:var(--muted);font-size:13px;margin-top:10px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.panel{padding:15px}form{flex-wrap:wrap}input{flex-basis:100%}table{font-size:12px}}
-</style></head><body>
-<header><div class="brand">EARTH-1438 / INTELLIGENCE DIVISION</div><h1>STARK SOLUTIONS</h1><div class="muted">GenRank 기반 AI 브랜드 가시성 분석 · V2.1</div></header>
-<main><section class="hero"><div><div class="tag">EVIDENCE → INSIGHT → ACTION</div><h2>AI가 어떤 브랜드를 추천하는지, 데이터로 확인하세요.</h2><p>브랜드를 검색하면 GenRank.com의 실제 측정값으로 카테고리 순위, 4주 언급률, 경쟁 브랜드, AI별 편차와 인용 출처를 분석합니다. 표본이 없는 값은 추정하지 않습니다.</p></div>
-<div class="panel"><form id="search"><input id="brand" minlength="2" placeholder="브랜드명 입력 (예: 삼성전자)" required><select id="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button>분석 시작</button></form><div id="status" class="status">GenRank API 연결 상태 확인 중…</div></div></section>
-<section id="results" class="hidden"><div class="panel"><div class="tag">LIVE INDEX RESULT</div><h2 id="entityName">분석 결과</h2><div id="metrics" class="grid"></div><p id="edition" class="source"></p></div>
-<div class="panel"><h2>데이터에서 발견한 사실</h2><div id="insights"></div><p class="source">해석은 아래 GenRank 원자료의 수치에서 계산합니다. 인과관계나 미래 성과를 단정하지 않습니다.</p></div>
-<div class="panel"><h2>AI 모델별 언급 편차</h2><div id="models"></div><p class="source">브랜드별 질문 응답에 포함된 모델별 trials·mentions를 합산합니다. 표본 수가 다르면 단순 언급 횟수 대신 언급률을 비교하세요.</p></div><div class="panel"><h2>카테고리별 위치</h2><div id="categories"></div></div>
-<div class="panel"><h2>AI가 함께 언급한 경쟁 브랜드</h2><div id="peers"></div></div>
-<div class="panel"><h2>AI가 참고한 출처</h2><div id="sources"></div></div>
-<div class="panel"><h2>바로 실행할 다음 단계</h2><div id="actions"></div></div>
-<div class="source">출처: <a href="https://www.genrank.com/data" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.genrank.com/data/api" target="_blank" rel="noopener">API 문서</a> · 표시된 측정 주와 방법론 버전을 확인하세요.</div></section>
-<section class="panel"><h2>이 서비스의 분석 방식</h2><div class="grid"><div class="metric"><small>01 / 발견</small><strong>실측 데이터</strong><small>검색·순위·언급·인용</small></div><div class="metric"><small>02 / 비교</small><strong>경쟁 격차</strong><small>같은 카테고리 내 비교</small></div><div class="metric"><small>03 / 설명</small><strong>근거 연결</strong><small>주차·원본 링크·표본</small></div><div class="metric"><small>04 / 실행</small><strong>작업 제안</strong><small>출처 개선·질문별 대응</small></div></div></section>
-<footer class="source">STARK SOLUTIONS · EARTH-1438 · Developed by Kim Dojun</footer></main>
+:root{color-scheme:dark;--bg:#0b1117;--surface:#111b24;--surface2:#17232d;--line:#30414d;--ink:#edf3f5;--muted:#a6b5bd;--accent:#b5e3d8;--gold:#e6c68a;--red:#f0a49c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,"Noto Sans KR",system-ui,sans-serif}a{color:var(--accent)}header{border-bottom:1px solid var(--line);padding:20px max(20px,calc((100vw - 1120px)/2));background:#0d151d}.eyebrow{font-size:11px;letter-spacing:.19em;color:var(--accent)}h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:7px 0}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{color:var(--muted);margin:8px 0}main{max-width:1120px;margin:auto;padding:24px 18px 64px}.intro{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:end;margin-bottom:20px}.lead{font-size:17px;color:var(--ink);max-width:650px}.panel{background:var(--surface);border:1px solid var(--line);padding:19px;border-radius:10px;margin:13px 0}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.kicker{font-size:11px;letter-spacing:.14em;color:var(--accent)}form{display:flex;gap:8px;flex-wrap:wrap}input,select,button{font:inherit;border-radius:6px;border:1px solid var(--line);padding:11px 12px;background:#0b141c;color:var(--ink)}input{flex:1;min-width:170px}button{cursor:pointer;background:var(--accent);color:#10201d;border:0;font-weight:750}button.alt{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}.status{font-size:13px;color:var(--muted);margin-top:10px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{padding:13px;border:1px solid var(--line);border-radius:7px;background:#0d161e;min-width:0}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:clamp(19px,3vw,27px);margin-top:3px;overflow-wrap:anywhere}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.insight{border-left:2px solid var(--gold);padding:9px 12px;margin:9px 0;background:var(--surface2)}.action{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:11px 0}.action:last-child{border:0}.action input{flex:0 0 auto;min-width:0;margin-top:4px;accent-color:var(--accent)}.action label{color:var(--ink)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}.muted,.source{color:var(--muted)}.source{font-size:12px}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:11px;color:var(--accent)}.hidden{display:none}.error{color:var(--red);white-space:pre-wrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.notice{padding:12px;border:1px solid var(--gold);border-radius:7px;color:#f2dfbb;background:#211e17}.foot{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;font-size:12px;color:var(--muted)}
+@media(max-width:720px){.intro,.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}header{padding:18px}main{padding:18px 12px 45px}.panel-head{align-items:flex-start;flex-direction:column}input{flex-basis:100%}}
+</style></head>
+<body>
+<header><div class="eyebrow">EARTH-1438 / BRAND INTELLIGENCE DIVISION</div><h1>STARK SOLUTIONS</h1><div class="muted">GenRank 실측 데이터 기반 AI 검색 가시성 진단</div></header>
+<main>
+<section class="intro">
+<div><div class="kicker">MEASURE → EXPLAIN → ACT</div><h2>다음 마케팅 회의 전에, AI가 우리 브랜드를 어떻게 설명하는지 확인하세요.</h2><p class="lead">브랜드·마케팅 담당자가 주간 점검에서 AI 추천 노출의 빈틈을 찾고, 다음 콘텐츠·출처 개선 작업을 정하도록 돕습니다.</p><p>실제 GenRank.com 응답만 분석합니다. 표본이 없거나 API가 실패하면 수치를 만들지 않고 상태를 표시합니다.</p></div>
+<div class="panel"><form id="search"><input id="brand" minlength="2" maxlength="100" placeholder="브랜드명 또는 공식 도메인 (예: 삼성전자)" required><select id="lang" aria-label="데이터 언어"><option value="ko">한국어 지수</option><option value="en">북미 영어 지수</option><option value="ja">일본어 지수</option></select><button id="run">브랜드 진단</button></form><div id="status" class="status" role="status">API 연결 상태 확인 중…</div><p class="source">분석은 선택한 언어 지수 안에서만 비교합니다.</p></div>
+</section>
+<section id="results" class="hidden" aria-live="polite">
+<div class="panel"><div class="panel-head"><div><div class="kicker">LIVE GENRANK MEASUREMENT</div><h2 id="entityName">분석 결과</h2><div id="meta" class="source"></div></div><div class="toolbar"><button class="alt" id="share">이 분석 링크 복사</button><button class="alt" id="csv">CSV 보고서 저장</button></div></div><div id="metrics" class="grid"></div><p id="edition" class="source"></p></div>
+<div class="split">
+<div class="panel"><h2>이번 측정에서 확인된 사실</h2><div id="insights"></div></div>
+<div class="panel"><h2>다음 회의에서 결정할 작업</h2><div id="actions"></div></div>
+</div>
+<div class="panel"><h2>카테고리 내 브랜드 위치</h2><div id="categories"></div></div>
+<div class="split">
+<div class="panel"><h2>AI 표면별 언급률</h2><div id="models"></div><p class="source">질문별 models의 trials·mentions를 합산해 계산합니다. 표본 수가 다른 경우 언급 횟수가 아닌 비율을 비교합니다.</p></div>
+<div class="panel"><h2>함께 언급된 브랜드</h2><div id="peers"></div><p class="source">동시 언급은 직접 경쟁, 추천 우위 또는 인과관계를 뜻하지 않습니다.</p></div>
+</div>
+<div class="panel"><h2>AI 응답이 인용한 출처</h2><div id="sources"></div></div>
+<div class="panel"><h2>질문별 진단</h2><div id="questions"></div></div>
+<div class="panel"><div class="panel-head"><h2>원자료 및 측정 근거</h2><span class="pill">출처: GenRank.com</span></div><p id="method" class="source"></p><div id="sourceLinks"></div></div>
+</section>
+<section class="panel"><h2>이 도구가 제공하는 결과</h2><div class="grid">
+<div class="metric"><small>01 · 가시성</small><strong>4주 언급률</strong><small>질문 응답 중 브랜드 언급 비율</small></div>
+<div class="metric"><small>02 · 위치</small><strong>카테고리 순위</strong><small>같은 카테고리 내 상대 위치</small></div>
+<div class="metric"><small>03 · 근거</small><strong>인용 출처</strong><small>AI 답변에서 실제 인용된 도메인</small></div>
+<div class="metric"><small>04 · 실행</small><strong>개선 체크리스트</strong><small>관찰된 공백을 다음 작업으로 연결</small></div>
+</div></section>
+<footer class="foot">STARK SOLUTIONS · EARTH-1438 · Developed by Kim Dojun<br>데이터 출처: <a href="https://www.genrank.com/data" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.genrank.com/data/api" target="_blank" rel="noopener">API 문서</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">측정 방법론</a></footer>
+</main>
 <script>
-const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(path){const r=await fetch(path);const d=await r.json();if(!r.ok)throw new Error(d.detail?.message||d.detail?.upstream?.error||d.detail||"요청 실패");return d}
-function metric(label,value){return '<div class="metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>'}
-function table(headers,rows){if(!rows.length)return '<p class="muted">공개된 데이터가 없습니다.</p>';return '<div style="overflow:auto"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
-$('search').addEventListener('submit',async e=>{e.preventDefault();$('status').textContent='GenRank 실데이터 조회 중…';$('results').classList.add('hidden');try{
-const lang=$('lang').value,q=$('brand').value.trim();const found=await api('/api/search?q='+encodeURIComponent(q)+'&language='+lang);const list=found.entities||[];if(!list.length)throw new Error('해당 검색어의 GenRank 엔티티를 찾지 못했습니다. 다른 표기나 공식 브랜드명을 입력하세요.');
-const entity=list[0];const d=await api('/api/entity/'+encodeURIComponent(entity.id)+'/overview?language='+lang);const s=d.entity?.score_summary||{};const cats=d.categories||[];const peers=d.co_mentions||[];const sources=d.sources||[];const questions=d.questions||[];
-$('results').classList.remove('hidden');$('entityName').textContent=d.entity?.name||entity.name;
-$('metrics').innerHTML=metric('4주 언급률',s.inclusion_rate_4w==null?'자료 없음':(s.inclusion_rate_4w*100).toFixed(1)+'%')+metric('언급 횟수',s.mentions_4w??'자료 없음')+metric('측정 표본',s.trials_4w??'자료 없음')+metric('관련 질문 수',s.questions??'자료 없음');
-const latest=(d.runs||[]).find(x=>x.status==='completed');$('edition').textContent='GenRank 측정 주: '+(latest?.week_start||'응답에 주차 정보 없음')+' · 실행 상태: '+(latest?.status||'확인 불가')+' · 출처: GenRank.com';
-const modelTotals={};for(const question of questions){for(const m of (question.models||[])){const k=m.model_id;modelTotals[k]??={trials:0,mentions:0};modelTotals[k].trials+=m.trials||0;modelTotals[k].mentions+=m.mentions||0;}}const modelRows=Object.entries(modelTotals).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.trials+'</td><td>'+v.mentions+'</td><td>'+(v.trials?(v.mentions/v.trials*100).toFixed(1)+'%':'—')+'</td></tr>');$('models').innerHTML=table(['AI 모델','측정 응답','언급','언급률'],modelRows);let insights=[];if(cats.length){const best=[...cats].sort((a,b)=>(a.rank||99999)-(b.rank||99999))[0];insights.push('가장 높은 카테고리 순위는 '+(best.name_ko||best.name_en||best.key)+'에서 '+best.rank+'위 / '+best.total+'개 브랜드입니다.');}
-if(s.trials_4w>0&&s.mentions_4w!=null)insights.push('최근 4주 측정 '+s.trials_4w+'건 중 '+s.mentions_4w+'건에서 브랜드가 언급됐습니다. 언급률은 '+(s.inclusion_rate_4w*100).toFixed(1)+'%입니다.');
-if(peers.length)insights.push('함께 언급된 브랜드는 '+peers.slice(0,3).map(x=>x.name).join(', ')+' 순입니다. 동시 언급은 추천 우위나 직접 경쟁을 뜻하지 않습니다.');
-if(!insights.length)insights.push('현재 응답에서 계산 가능한 요약 지표가 충분하지 않습니다. 원자료와 표본 상태를 확인하세요.');
-$('insights').innerHTML=insights.map(x=>'<div class="insight">'+esc(x)+'</div>').join('');
-$('categories').innerHTML=table(['카테고리','순위','전체','4주 언급','질문 수'],cats.map(x=>'<tr><td>'+esc(x.name_ko||x.name_en||x.key)+'</td><td>'+esc(x.rank??'—')+'</td><td>'+esc(x.total??'—')+'</td><td>'+esc(x.mentions_4w??'—')+'</td><td>'+esc(x.questions??'—')+'</td></tr>'));
-$('peers').innerHTML=table(['브랜드','함께 언급된 답변','질문 수','AI 표면 수'],peers.slice(0,15).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.answers)+'</td><td>'+esc(x.questions)+'</td><td>'+esc(x.surfaces)+'</td></tr>'));
-$('sources').innerHTML=table(['출처 도메인','인용 답변','질문 수','AI 표면 수'],sources.slice(0,15).map(x=>'<tr><td><a target="_blank" rel="noopener" href="https://'+encodeURIComponent(x.domain)+'">'+esc(x.domain)+'</a></td><td>'+esc(x.answers)+'</td><td>'+esc(x.questions)+'</td><td>'+esc(x.surfaces)+'</td></tr>'));
-let tasks=[];if(s.inclusion_rate_4w!=null&&s.inclusion_rate_4w<0.5)tasks.push('언급률이 50% 미만입니다. 상위 질문의 실제 답변을 열어 브랜드가 빠지는 질문 유형부터 점검하세요.');
-if(s.trials_4w<20)tasks.push('측정 표본이 20건 미만입니다. 표본이 충분해질 때까지 결론을 보류하세요.');
-if(sources.length)tasks.push('인용이 많은 출처 '+sources.slice(0,3).map(x=>x.domain).join(', ')에 공식 정보와 최신 자료가 정확히 반영되어 있는지 검토하세요.');
-tasks.push('각 카테고리 원본과 측정 주를 검토한 뒤 다음 주차에 같은 지표를 다시 비교하세요.');
-$('actions').innerHTML=tasks.map((x,i)=>'<div class="insight">'+(i+1)+'. '+esc(x)+'</div>').join('');
-$('status').textContent='분석 완료 · 실제 GenRank API 응답 사용 · 캐시 '+(d._cache?.hit?'적중':'신규 조회');
-}catch(err){$('status').innerHTML='<span class="error">'+esc(err.message)+'</span>';}}
-);
-api('/api/health').then(x=>$('status').textContent=x.genrank_key_configured?'GenRank API 키 설정됨 · 실데이터 분석 준비 완료':'백엔드 연결됨 · 서버 관리자에게 GenRank API 키 설정이 필요합니다.').catch(e=>$('status').textContent='백엔드 상태 확인 실패: '+e.message);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=v=>v==null?"자료 없음":(Number(v)*100).toFixed(1)+"%";
+let currentReport=null;
+async function api(path){const r=await fetch(path,{headers:{Accept:"application/json"}});let d={};try{d=await r.json()}catch{}if(!r.ok){const x=d.detail||d;throw new Error(x.message||x.upstream?.error||x.upstream?.message||x.code||"API 요청 실패 ("+r.status+")")}return d}
+function metric(label,value,detail=""){return '<div class="metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></div>'}
+function table(headers,rows){if(!rows.length)return '<p class="muted">이 측정에서 공개된 항목이 없습니다.</p>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'}
+function rawLink(path,lang){return "https://www.genrank.com/api/v2"+path+(path.includes("?")?"&":"?")+"language="+encodeURIComponent(lang)}
+function makeCsv(report){const rows=[["section","name","value","week_start","source"]];const e=report.entity||{},s=e.score_summary||{};rows.push(["summary","inclusion_rate_4w",s.inclusion_rate_4w??"",report.week||"","GenRank.com"]);rows.push(["summary","mentions_4w",s.mentions_4w??"",report.week||"","GenRank.com"]);rows.push(["summary","trials_4w",s.trials_4w??"",report.week||"","GenRank.com"]);(report.categories||[]).forEach(x=>rows.push(["category",x.name_ko||x.name_en||x.key,x.rank??"",report.week||"","GenRank.com"]));(report.sources||[]).forEach(x=>rows.push(["source",x.domain,x.answers??"",report.week||"","GenRank.com"]));return "\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n")}
+function render(d,lang){
+currentReport=d;const e=d.entity||{},s=e.score_summary||{},cats=d.categories||[],peers=d.co_mentions||[],sources=d.sources||[],qs=d.questions||[],runs=d.runs||[];
+const completed=runs.find(x=>x.status==="completed");const week=completed?.week_start||d.meta?.week_start||qs.find(x=>x.to_week)?.to_week||"응답 내 주차 미확인";
+$("results").classList.remove("hidden");$("entityName").textContent=e.name||"브랜드 분석";
+$("meta").textContent=[e.website||"",e.type||"",e.region?.name_ko||""].filter(Boolean).join(" · ");
+$("metrics").innerHTML=metric("최근 4주 언급률",pct(s.inclusion_rate_4w),"언급 / 측정 응답")+metric("브랜드 언급 횟수",s.mentions_4w??"자료 없음","최근 4주")+metric("측정 표본 수",s.trials_4w??"자료 없음","응답 기준")+metric("관련 질문 수",s.questions??"자료 없음","측정 질문");
+$("edition").textContent="측정 주차: "+week+" · 실행 상태: "+(completed?.status||"확인 불가")+" · "+(d.meta?.methodology_version?"방법론 "+d.meta.methodology_version:"방법론 정보 응답 확인 필요");
+let facts=[];if(s.trials_4w>0&&s.mentions_4w!=null)facts.push("최근 4주 "+s.trials_4w+"건의 응답 중 "+s.mentions_4w+"건에서 "+(e.name||"브랜드")+"가 언급됐습니다. 계산된 언급률은 "+pct(s.inclusion_rate_4w)+"입니다.");
+if(cats.length){const best=[...cats].filter(x=>Number.isFinite(x.rank)).sort((a,b)=>a.rank-b.rank)[0];if(best)facts.push("현재 확인된 가장 높은 카테고리 순위는 "+(best.name_ko||best.name_en||best.key)+" "+best.rank+"위 / "+best.total+"개 브랜드입니다. 카테고리 간 점수 비교는 하지 않습니다.");}
+if(qs.length){const strongest=[...qs].filter(x=>x.inclusion_rate_4w!=null).sort((a,b)=>b.inclusion_rate_4w-a.inclusion_rate_4w)[0];const weakest=[...qs].filter(x=>x.inclusion_rate_4w!=null).sort((a,b)=>a.inclusion_rate_4w-b.inclusion_rate_4w)[0];if(strongest&&weakest)facts.push("질문별 편차: 가장 높은 질문은 "+pct(strongest.inclusion_rate_4w)+", 가장 낮은 질문은 "+pct(weakest.inclusion_rate_4w)+"입니다. 이 차이를 질문별 콘텐츠 점검 우선순위로 활용할 수 있습니다.");}
+$("insights").innerHTML=(facts.length?facts:["현재 응답에는 계산 가능한 요약 지표가 부족합니다. 표본과 API 응답 상태를 확인하세요."]).map(x=>'<div class="insight">'+esc(x)+'</div>').join("");
+const totals={};qs.forEach(q=>(q.models||[]).forEach(m=>{const k=m.model_id;totals[k]??={trials:0,mentions:0};totals[k].trials+=m.trials||0;totals[k].mentions+=m.mentions||0}));
+$("models").innerHTML=table(["AI 표면","측정 응답","언급","언급률"],Object.entries(totals).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.trials+'</td><td>'+v.mentions+'</td><td>'+pct(v.trials?v.mentions/v.trials:null)+'</td></tr>'));
+$("categories").innerHTML=table(["카테고리","순위","전체 브랜드","4주 언급","관련 질문"],cats.map(x=>'<tr><td>'+esc(x.name_ko||x.name_en||x.key)+'</td><td>'+esc(x.rank??"—")+'</td><td>'+esc(x.total??"—")+'</td><td>'+esc(x.mentions_4w??"—")+'</td><td>'+esc(x.questions??"—")+'</td></tr>'));
+$("peers").innerHTML=table(["함께 언급된 브랜드","답변 수","질문 수","AI 표면 수"],peers.slice(0,15).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.answers)+'</td><td>'+esc(x.questions)+'</td><td>'+esc(x.surfaces)+'</td></tr>'));
+$("sources").innerHTML=table(["인용 도메인","인용 답변","질문 수","AI 표면 수"],sources.slice(0,20).map(x=>'<tr><td><a target="_blank" rel="noopener" href="https://'+encodeURIComponent(x.domain)+'">'+esc(x.domain)+'</a></td><td>'+esc(x.answers)+'</td><td>'+esc(x.questions)+'</td><td>'+esc(x.surfaces)+'</td></tr>'));
+$("questions").innerHTML=table(["측정 질문","4주 언급률","평균 언급 순위","상태","원자료"],qs.map(x=>'<tr><td>'+esc(x.text)+'</td><td>'+pct(x.inclusion_rate_4w)+'</td><td>'+esc(x.mean_rank??"—")+'</td><td>'+esc(x.status)+'</td><td><a target="_blank" rel="noopener" href="'+rawLink("/questions/"+encodeURIComponent(x.slug)+"/results",lang)+'">응답 보기 ↗</a></td></tr>'));
+const todo=[];if(s.trials_4w==null||s.trials_4w<20)todo.push("표본이 충분하지 않으면 결론을 보류하고 다음 완료 주차에서 다시 측정합니다.");if(qs.length){const low=[...qs].filter(x=>x.inclusion_rate_4w!=null).sort((a,b)=>a.inclusion_rate_4w-b.inclusion_rate_4w).slice(0,3);if(low.length)todo.push("언급률이 낮은 질문 3개를 우선 검토하고, 해당 질문에 답할 수 있는 공식 FAQ·비교표·제품 근거 페이지를 준비합니다.");}
+if(sources.length)todo.push("AI가 인용한 상위 출처를 확인하고, 브랜드 공식 사이트의 핵심 사실·가격·서비스 범위가 최신 상태인지 대조합니다.");todo.push("이번 분석 링크와 CSV를 주간 마케팅 회의에 공유하고, 다음 GenRank 완료 주차와 같은 언어·카테고리 기준으로 변화량을 비교합니다.");
+$("actions").innerHTML=todo.map((x,i)=>'<div class="action"><input type="checkbox" id="todo'+i+'"><label for="todo'+i+'">'+esc(x)+'</label></div>').join("");
+$("method").textContent="브랜드 원본: GenRank.com · 주차: "+week+" · 지수 언어: "+lang+" · 수치는 API 응답의 최근 4주 집계입니다. 순위·점수는 같은 카테고리 내에서만 비교해야 합니다.";
+$("sourceLinks").innerHTML='<p><a target="_blank" rel="noopener" href="https://www.genrank.com/data">GenRank 데이터 포털 ↗</a> · <a target="_blank" rel="noopener" href="https://www.genrank.com/data/api">API 명세 ↗</a> · <a target="_blank" rel="noopener" href="'+rawLink("/entities/"+encodeURIComponent(e.id)+"/overview",lang)+'">이 브랜드 API 원자료 ↗</a></p>';
+const u=new URL(location.href);u.searchParams.set("brand",e.name||$("brand").value);u.searchParams.set("lang",lang);history.replaceState({}, "",u);
+$("status").textContent="분석 완료 · GenRank.com 실측 API 응답 · "+(d._cache?.hit?"캐시 응답":"새 조회");
+}
+$("search").addEventListener("submit",async ev=>{ev.preventDefault();$("run").disabled=true;$("status").textContent="GenRank.com에서 실제 브랜드 지표를 조회하고 있습니다…";$("results").classList.add("hidden");try{const lang=$("lang").value,q=$("brand").value.trim();const found=await api("/api/search?q="+encodeURIComponent(q)+"&language="+lang);const list=found.entities||[];if(!list.length)throw Error("해당 언어 지수에서 브랜드를 찾지 못했습니다. 공식 표기나 도메인으로 다시 검색하세요.");const e=list[0];const d=await api("/api/entity/"+encodeURIComponent(e.id)+"/overview?language="+lang);render(d,lang);$("results").scrollIntoView({behavior:"smooth",block:"start"});}catch(err){$("status").innerHTML='<span class="error">'+esc(err.message)+'</span>';}finally{$("run").disabled=false;}});
+$("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);$("status").textContent="현재 브랜드 분석 링크를 복사했습니다."}catch{$("status").textContent="주소창의 URL을 복사해 공유하세요."}});
+$("csv").addEventListener("click",()=>{if(!currentReport)return;const blob=new Blob([makeCsv(currentReport)],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="stark-genrank-report.csv";a.click();URL.revokeObjectURL(a.href)});
+api("/api/health").then(x=>$("status").textContent=x.genrank_key_configured?"GenRank API 서버 연결됨 · 브랜드를 검색해 실측 분석을 시작하세요.":"백엔드 연결됨 · 운영 서버의 GENRANK_API_KEY 비밀 환경 변수 설정이 필요합니다.").catch(e=>$("status").textContent="백엔드 상태 확인 실패: "+e.message);
+const params=new URLSearchParams(location.search);if(params.get("brand")){$("brand").value=params.get("brand");$("lang").value=params.get("lang")||"ko";$("search").requestSubmit();}
 </script></body></html>
