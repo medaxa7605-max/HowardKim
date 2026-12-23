@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: stark-solutions-earth-1438
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: GENRANK_API_KEY
+        sync: false
+      - key: STARK_CACHE_TTL
+        value: "3600"
+      - key: STARK_CACHE_DB
+        value: "stark_cache.sqlite3"
