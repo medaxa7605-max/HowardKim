@@ -18,7 +18,7 @@ form{display:flex;gap:8px}input,select,button{font:inherit;border-radius:8px;bor
 <div class="panel"><form id="search"><input id="brand" minlength="2" placeholder="브랜드명 입력 (예: 삼성전자)" required><select id="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button>분석 시작</button></form><div id="status" class="status">GenRank API 연결 상태 확인 중…</div></div></section>
 <section id="results" class="hidden"><div class="panel"><div class="tag">LIVE INDEX RESULT</div><h2 id="entityName">분석 결과</h2><div id="metrics" class="grid"></div><p id="edition" class="source"></p></div>
 <div class="panel"><h2>데이터에서 발견한 사실</h2><div id="insights"></div><p class="source">해석은 아래 GenRank 원자료의 수치에서 계산합니다. 인과관계나 미래 성과를 단정하지 않습니다.</p></div>
-<div class="panel"><h2>카테고리별 위치</h2><div id="categories"></div></div>
+<div class="panel"><h2>AI 모델별 언급 편차</h2><div id="models"></div><p class="source">브랜드별 질문 응답에 포함된 모델별 trials·mentions를 합산합니다. 표본 수가 다르면 단순 언급 횟수 대신 언급률을 비교하세요.</p></div><div class="panel"><h2>카테고리별 위치</h2><div id="categories"></div></div>
 <div class="panel"><h2>AI가 함께 언급한 경쟁 브랜드</h2><div id="peers"></div></div>
 <div class="panel"><h2>AI가 참고한 출처</h2><div id="sources"></div></div>
 <div class="panel"><h2>바로 실행할 다음 단계</h2><div id="actions"></div></div>
@@ -36,7 +36,7 @@ const entity=list[0];const d=await api('/api/entity/'+encodeURIComponent(entity.
 $('results').classList.remove('hidden');$('entityName').textContent=d.entity?.name||entity.name;
 $('metrics').innerHTML=metric('4주 언급률',s.inclusion_rate_4w==null?'자료 없음':(s.inclusion_rate_4w*100).toFixed(1)+'%')+metric('언급 횟수',s.mentions_4w??'자료 없음')+metric('측정 표본',s.trials_4w??'자료 없음')+metric('관련 질문 수',s.questions??'자료 없음');
 const latest=(d.runs||[]).find(x=>x.status==='completed');$('edition').textContent='GenRank 측정 주: '+(latest?.week_start||'응답에 주차 정보 없음')+' · 실행 상태: '+(latest?.status||'확인 불가')+' · 출처: GenRank.com';
-let insights=[];if(cats.length){const best=[...cats].sort((a,b)=>(a.rank||99999)-(b.rank||99999))[0];insights.push('가장 높은 카테고리 순위는 '+(best.name_ko||best.name_en||best.key)+'에서 '+best.rank+'위 / '+best.total+'개 브랜드입니다.');}
+const modelTotals={};for(const question of questions){for(const m of (question.models||[])){const k=m.model_id;modelTotals[k]??={trials:0,mentions:0};modelTotals[k].trials+=m.trials||0;modelTotals[k].mentions+=m.mentions||0;}}const modelRows=Object.entries(modelTotals).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.trials+'</td><td>'+v.mentions+'</td><td>'+(v.trials?(v.mentions/v.trials*100).toFixed(1)+'%':'—')+'</td></tr>');$('models').innerHTML=table(['AI 모델','측정 응답','언급','언급률'],modelRows);let insights=[];if(cats.length){const best=[...cats].sort((a,b)=>(a.rank||99999)-(b.rank||99999))[0];insights.push('가장 높은 카테고리 순위는 '+(best.name_ko||best.name_en||best.key)+'에서 '+best.rank+'위 / '+best.total+'개 브랜드입니다.');}
 if(s.trials_4w>0&&s.mentions_4w!=null)insights.push('최근 4주 측정 '+s.trials_4w+'건 중 '+s.mentions_4w+'건에서 브랜드가 언급됐습니다. 언급률은 '+(s.inclusion_rate_4w*100).toFixed(1)+'%입니다.');
 if(peers.length)insights.push('함께 언급된 브랜드는 '+peers.slice(0,3).map(x=>x.name).join(', ')+' 순입니다. 동시 언급은 추천 우위나 직접 경쟁을 뜻하지 않습니다.');
 if(!insights.length)insights.push('현재 응답에서 계산 가능한 요약 지표가 충분하지 않습니다. 원자료와 표본 상태를 확인하세요.');
