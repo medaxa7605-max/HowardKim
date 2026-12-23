@@ -8,7 +8,9 @@ import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
 
+load_dotenv()
 BASE = "https://www.genrank.com/api/v2"
 KEY = os.getenv("GENRANK_API_KEY", "")
 DB = os.getenv("STARK_CACHE_DB", "stark_cache.sqlite3")
