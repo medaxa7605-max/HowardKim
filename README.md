@@ -122,3 +122,16 @@ V3.0 코드와 UI는 GitHub에 반영할 수 있지만, 아래 항목은 실제 
 - 검색엔진의 실제 색인 및 소셜 미리보기 수집 확인
 
 **출처:** GenRank.com API v2 문서 및 데이터 이용 안내.
+
+## DOOM SOLUTIONS — EARTH-828
+
+A separate strategic research and engineering assistant profile is included in this repository.
+
+- Project website (provided): https://doom-solutions-828.dualbirch8.chatgpt.site/
+- Assistant module: `agents/doom.py`
+- Architecture and integration notes: `docs/DOOM_SOLUTIONS_828.md`
+- Project identity: DOOM SOLUTIONS / EARTH-828 / v1.0.0
+
+The module is provider-agnostic. Configure a model adapter separately; no API
+credentials or endpoints are embedded in source. The supplied website has not
+been verified as connected to this repository or deployed from this branch.
