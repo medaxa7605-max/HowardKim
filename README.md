@@ -1,50 +1,37 @@
-# STARK SOLUTIONS V2.1 — EARTH-1438
+# STARK SOLUTIONS V3.0 — EARTH-1438
 
-**제품 정의:** GenRank.com의 실제 측정 데이터를 읽어 AI 브랜드 가시성, 카테고리 순위, 경쟁 브랜드 동시 언급, 모델별 언급 편차와 인용 출처를 분석하고 실행 과제를 제안하는 브랜드 인텔리전스 도구.
+**제품 정의:** 브랜드·마케팅 담당자가 주간 점검에서 GenRank.com 실측 데이터를 사용해 AI 검색 내 브랜드 가시성, 질문별 공백, 카테고리 내 위치와 인용 출처를 파악하고 다음 콘텐츠·출처 개선 작업을 결정하는 브랜드 인텔리전스 플랫폼.
 
-- 공식 사이트(기존 프런트엔드 주소): https://stark-solutions-1438.dualbirch8.chatgpt.site/
+- 공식 프런트엔드 주소(사용자 제공): https://stark-solutions-1438.dualbirch8.chatgpt.site/
 - GitHub: https://github.com/medaxa7605-max/HowardKim
 - 데이터 출처: https://www.genrank.com/data
-- API 문서: https://www.genrank.com/data/api
-- API v2 원문: https://www.genrank.com/api/v2/docs.md
+- 공식 API 명세: https://www.genrank.com/data/api
+- OpenAPI: https://www.genrank.com/api/v2/docs
 - API 키 발급: https://www.genrank.com/api-key
 
-## 이번 예선 피드백 반영
-1. GenRank.com API v2를 서버에서 직접 호출합니다. 프런트엔드에 키를 넣지 않습니다.
-2. 브랜드 검색 후 4주 언급률·측정 표본·카테고리 순위·동시 언급·출처·AI 모델별 편차를 보여줍니다.
-3. 결과 수치에서 계산한 관찰과 후속 작업을 제안하며 인과관계를 단정하지 않습니다.
-4. 측정 주차, 표본 수, GenRank.com 원본 링크 및 출처 표기를 제공합니다.
-5. 빈 결과, 키 누락, API 오류, 타임아웃, 속도 제한을 구분합니다.
-6. SQLite 응답 캐시(기본 1시간)로 반복 호출을 줄입니다.
+## 심사 피드백 대응
 
-## 기술 구조
-- Python 3.11+, FastAPI, Uvicorn, httpx, SQLite
-- 반응형 HTML/CSS/JavaScript UI
-- 서버 환경 변수로 API 키 관리
+| 심사 조건 | V3.0 구현 |
+|---|---|
+| 독창성 | 범용 비서 모음이 아닌, AI 검색 가시성 → 질문별 공백 → 출처 검증 → 실행 체크리스트의 단일 워크플로 |
+| 데이터의 새 쓰임 | GenRank 4주 언급률, 카테고리 순위, 모델별 언급, 동시 언급, 인용 출처를 결합 |
+| 사용자와 문제 | 주간 마케팅 회의 전 브랜드 가시성을 점검하는 브랜드·마케팅 담당자 |
+| 핵심 기능 | 브랜드명/도메인 검색, 질문별 진단, 분석 링크 공유, CSV 내보내기, 다음 행동 체크리스트 |
+| 디자인 | 모바일 우선, 정보 밀도·타이포그래피·표 중심의 다크 리서치 인터페이스 |
+| 검색 노출 | title, description, OG metadata, social preview asset, query 기반 공유 URL |
+| GenRank 연결 | 서버 측 API 프록시, 측정 주차, GenRank 출처 링크, 개별 질문 raw API 링크 |
+| 안정성 | 서버 비밀키, 입력 검증, SQLite TTL 캐시, 오류 코드, API 테스트 |
 
-## 로컬 실행 (Windows PowerShell)
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-`.env` 파일에 본인이 발급한 실제 키를 입력합니다.
-```dotenv
-GENRANK_API_KEY=grk_실제_발급_키
-STARK_CACHE_TTL=3600
-```
-```powershell
-uvicorn app:app --host 127.0.0.1 --port 8000
-```
-브라우저에서 http://127.0.0.1:8000 을 엽니다.
+## 실제 GenRank API v2 경로
 
-## GenRank API 경로 매핑
-| STARK 경로 | GenRank.com API v2 원본 |
+Base URL: `https://www.genrank.com/api/v2`
+
+| STARK API | GenRank 원본 API |
 |---|---|
 | GET /api/categories | GET /categories |
-| GET /api/search | GET /entities/search |
+| GET /api/search | GET /entities/search (q 또는 domain) |
 | GET /api/entity/{id}/overview | GET /entities/{id}/overview |
+| GET /api/entity/{id}/history | GET /entities/{id}/history |
 | GET /api/entity/{id}/graph | GET /entities/{id}/graph |
 | GET /api/category/{key}/rankings | GET /categories/{key}/rankings |
 | GET /api/category/{key}/matrix | GET /categories/{key}/matrix |
@@ -52,26 +39,86 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 | GET /api/category/{key}/citations | GET /categories/{key}/citations |
 | GET /api/question/{slug}/results | GET /questions/{slug}/results |
 | GET /api/runs | GET /runs |
-| POST /api/cache/refresh | 로컬 캐시 삭제 후 원본 재조회 |
+| GET /api/sources | GET /sources |
+| GET /api/methodology | GET /methodology |
 
-## 데이터 해석 원칙
-- 한국어 ko, 북미 영어 en, 일본어 ja 인덱스를 혼합하지 않습니다.
-- 순위와 점수는 같은 카테고리 및 같은 에디션 안에서 비교합니다.
-- 언급률과 표본 수를 함께 표시하고, 데이터가 없으면 0으로 꾸미지 않습니다.
-- 모델별 언급률은 mentions/trials로 계산하며 표본 차이를 고려합니다.
-- 함께 언급된 브랜드는 동시 언급일 뿐 직접 경쟁이나 추천 우위를 뜻하지 않습니다.
-- /runs에서 해당 주차가 completed인지 확인합니다.
-- 데이터 옆에 **출처: GenRank.com** 및 공식 원본 링크를 제공합니다.
+모든 upstream 요청은 `Authorization: Bearer <GENRANK_API_KEY>` 및 language 파라미터를 사용합니다. 키는 브라우저에 전달하지 않습니다.
 
-## 보안 및 한도
-- 실제 키는 .env 또는 호스팅 비밀 변수에만 보관하며 커밋하지 않습니다.
-- 개인 발급 키 기본 한도는 분당 10회, 하루 100회, 월 1,000회입니다.
-- API는 서버 측에서만 호출합니다. 브라우저에 키를 노출하지 않습니다.
-- 429 응답과 Retry-After를 준수하며 개인 키를 공유하거나 한도를 우회하지 않습니다.
-- 캐시는 기본 1시간입니다. 새 측정 주차가 완료된 후 캐시를 갱신하세요.
+## 로컬 실행 (Windows PowerShell)
+
+Python 3.11+ 설치 후:
+
+```powershell
+py -3.11 -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+`.env`에 본인이 발급한 실제 키를 입력합니다.
+
+```dotenv
+GENRANK_API_KEY=grk_실제_발급_키
+STARK_CACHE_TTL=3600
+```
+
+```powershell
+uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+브라우저에서 http://127.0.0.1:8000 을 엽니다.
 
 ## 배포
-Procfile을 포함합니다. Python ASGI 호스팅에 저장소를 연결하고 GENRANK_API_KEY를 비밀 환경 변수로 등록하세요. 정적 호스팅만으로는 FastAPI 백엔드를 실행할 수 없습니다. 기존 dualbirch8.chatgpt.site의 배포 설정은 이 저장소에서 변경할 수 없으므로 별도 백엔드 배포 및 도메인 연결이 필요합니다.
 
-## 미완료 / 제출 전 확인
-GenRank API 키 등록, 실제 계정 데이터 검증, 운영 서버 배포, 모바일 QA, 자동 주간 갱신, 새 시연 영상 촬영은 아직 완료되지 않았습니다. 현재 커밋은 연동 코드와 1차 분석 UI입니다. 실제 키로 검증한 후 재제출하세요.
+저장소에는 Render Blueprint(`render.yaml`)가 포함되어 있습니다.
+
+1. Render에서 이 GitHub 저장소를 새 Web Service로 연결합니다.
+2. 환경 변수/Secret에 `GENRANK_API_KEY`를 직접 등록합니다. 키를 채팅, 소스코드, 커밋에 붙여 넣지 마세요.
+3. 빌드 명령은 `pip install -r requirements.txt`, 시작 명령은 `uvicorn app:app --host 0.0.0.0 --port $PORT`입니다.
+4. 배포 후 `/api/health`에서 `genrank_key_configured: true`인지 확인합니다.
+5. 실제 브랜드를 검색해 결과·원자료 링크·오류 처리를 확인합니다.
+
+기존 `dualbirch8.chatgpt.site`는 사용자가 제공한 별도 사이트 주소입니다. 이 GitHub 저장소의 FastAPI 백엔드가 그 주소에 자동 배포되거나 연결된다고 가정하지 않습니다. 실제 서비스로 제출하려면 해당 도메인/프런트엔드가 새 백엔드 URL을 호출하도록 연결하거나, Render가 제공하는 동일 출처 웹 URL을 공식 시연 주소로 사용해야 합니다.
+
+## 데이터 해석 원칙
+
+- 한국어 `ko`, 북미 영어 `en`, 일본어 `ja` 지수를 혼합하지 않습니다.
+- GenRank 점수와 순위는 같은 카테고리 안에서 비교합니다. 카테고리 간 점수 비교는 하지 않습니다.
+- 언급률은 API 응답의 `inclusion_rate_4w`를 표시하고, mentions/trials 표본 수를 함께 제공합니다.
+- 모델별 언급률은 해당 모델의 `mentions / trials`로 계산합니다.
+- 동시 언급은 직접 경쟁, 추천 우위 또는 인과관계가 아닙니다.
+- 주차와 방법론 버전을 함께 확인하고, /runs에서 완료된 측정인지 확인합니다.
+- 데이터가 없으면 0으로 꾸미지 않고 '자료 없음'으로 표시합니다.
+- 데이터 출처는 GenRank.com으로 명시하고 원자료 링크를 제공합니다.
+
+## 실행 가능한 다음 행동
+
+분석 결과는 낮은 언급률의 질문, 표본 부족, 공식 사이트 인용 상태를 바탕으로 검토 체크리스트를 제안합니다. 이는 데이터 기반 점검 우선순위이며, 매출 상승이나 AI 추천 개선을 보장하는 인과적 처방이 아닙니다.
+
+## 보안 및 한도
+
+- API 키는 호스팅 Secret 또는 로컬 `.env`에만 저장합니다. 실제 키는 Git에 커밋하지 않습니다.
+- 개인 API 키의 호출 한도는 GenRank 문서에 명시된 분당 10회, 하루 100회, 월 1,000회를 준수합니다.
+- 429 응답을 우회하지 않습니다.
+- SQLite 캐시 TTL 기본값은 1시간입니다. 호스팅 파일시스템이 휘발성이면 재시작 시 캐시가 사라질 수 있습니다.
+- 공개 서비스에 배포할 경우 운영자 전용 캐시 삭제 기능은 공개하지 마세요.
+
+## 테스트
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+테스트는 API 키가 없을 때 실데이터를 위조하지 않고 명시적 오류를 반환하는지, 언어 검증과 입력 검증이 동작하는지 확인합니다. 외부 GenRank API 실호출과 운영 환경의 키 권한은 실제 배포 후 별도 확인해야 합니다.
+
+## 상태 및 미완료 사항
+
+V3.0 코드와 UI는 GitHub에 반영할 수 있지만, 아래 항목은 실제 운영 검증 전까지 완료로 주장하지 않습니다.
+
+- GenRank API 키를 운영 호스팅 Secret에 등록했는지
+- Render 등 ASGI 백엔드가 실제 배포됐는지
+- 기존 dualbirch8.chatgpt.site와 새 백엔드가 연결됐는지
+- API 실데이터를 사용한 실제 모바일 QA 및 시연 촬영
+- 검색엔진의 실제 색인 및 소셜 미리보기 수집 확인
+
+**출처:** GenRank.com API v2 문서 및 데이터 이용 안내.
