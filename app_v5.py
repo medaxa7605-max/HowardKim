@@ -29,7 +29,7 @@ async def comparison_page():
 async def v5_health():
     return {"status":"ok","service":"STARK SOLUTIONS","version":"5.2.0",
             "providers":provider_status(),
-            "modules":{"multi_agent":True,"scoped_memory":True,"approval_queue":True,"persistent_memory":True,"parallel_agents":True,
+            "modules":{"multi_agent":True,"scoped_memory":True,"approval_queue":True,"persistent_memory":True,"parallel_agents":True,"persistent_memory":True,"parallel_agents":True,
                        "windows_bridge":"approval queue only; local companion not yet installed"}}
 
 @app.get("/api/v5/agents")
