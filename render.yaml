@@ -4,11 +4,23 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app_v4:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /api/health
+    startCommand: uvicorn app_v5:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v5/health
     envVars:
       - key: GENRANK_API_KEY
         sync: false
+      - key: STARK_CLOUD_BASE_URL
+        sync: false
+      - key: STARK_CLOUD_API_KEY
+        sync: false
+      - key: STARK_CLOUD_MODEL
+        sync: false
+      - key: STARK_LOCAL_BASE_URL
+        sync: false
+      - key: STARK_LOCAL_MODEL
+        sync: false
+      - key: STARK_DEFAULT_PROVIDER
+        value: auto
       - key: STARK_CACHE_TTL
         value: "3600"
       - key: STARK_CACHE_DB
