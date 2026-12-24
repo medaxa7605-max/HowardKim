@@ -26,11 +26,12 @@ Local provider uses Ollama:
 
 Optional:
 - `STARK_DEFAULT_PROVIDER=auto|cloud|local`
+- `STARK_CHAT_ENABLED=false` by default; set `true` only after adding authentication, abuse controls, and quota limits.
 
 The cloud key is read only by the server and is never sent to the browser. Do not commit real secrets. `auto` selects configured cloud first, then local. A provider failure returns a structured 503; it does not fabricate an answer.
 
 ## Security and honest capability boundaries
-- The chat gateway provides text inference only. It does not expose shell, arbitrary file, browser, or desktop-control tools.
+- The chat gateway is disabled by default (`STARK_CHAT_ENABLED=false`) to prevent an unauthenticated public endpoint from consuming paid model credits. Enable only after adding authentication and abuse controls. It provides text inference only. It does not expose shell, arbitrary file, browser, or desktop-control tools.
 - Agent names represent role-specific system prompts; they are not independent autonomous model instances.
 - Conversation history is held in browser memory and is not persisted by the V5 gateway.
 - The endpoint should be placed behind authentication, per-user rate limits, and billing/quota controls before unrestricted public production.
@@ -39,7 +40,7 @@ The cloud key is read only by the server and is never sent to the browser. Do no
 
 ## Deployment
 Render Blueprint uses `uvicorn app_v5:app --host 0.0.0.0 --port $PORT`.
-Set provider environment variables in the Render service dashboard. For a public service, use a paid/always-on instance and add authentication/rate limiting before inviting users.
+Set provider environment variables in the Render service dashboard. Keep `STARK_CHAT_ENABLED=false` until authentication and rate limits are in place. For cloud usage, configure all three `STARK_CLOUD_*` variables. A local Ollama instance on a personal PC is not reachable from Render via `127.0.0.1`; it requires a securely exposed private endpoint or a local desktop bridge. For a public service, use a paid/always-on instance and add authentication/rate limiting before inviting users.
 
 ## Legacy routes
 - Existing V3 dashboard: `/brand-intelligence`
