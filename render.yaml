@@ -1,39 +1,17 @@
 services:
   - type: web
-    name: stark-solutions-earth-1438
+    name: doom-unified-ai
     runtime: python
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app_v5:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /api/v5/health
+    plan: starter
+    buildCommand: pip install .
+    startCommand: uvicorn doom_ai.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
     envVars:
-      - key: GENRANK_API_KEY
-        sync: false
-      - key: STARK_CLOUD_BASE_URL
-        sync: false
-      - key: STARK_CLOUD_API_KEY
-        sync: false
-      - key: STARK_CLOUD_MODEL
-        sync: false
-      - key: STARK_LOCAL_BASE_URL
-        sync: false
-      - key: STARK_LOCAL_MODEL
-        sync: false
-      - key: STARK_CHAT_ENABLED
+      - key: DOOM_CHAT_ENABLED
         value: "false"
-      - key: STARK_AUTH_BOOTSTRAP_KEY
+      - key: DOOM_LLM_BASE_URL
         sync: false
-      - key: STARK_AUTH_SIGNING_SECRET
+      - key: DOOM_LLM_API_KEY
         sync: false
-      - key: STARK_SESSION_TTL
-        value: "86400"
-      - key: STARK_V51_DB
-        value: "stark_v51.sqlite3"
-      - key: STARK_V52_DATABASE_URL
+      - key: DOOM_LLM_MODEL
         sync: false
-      - key: STARK_DEFAULT_PROVIDER
-        value: auto
-      - key: STARK_CACHE_TTL
-        value: "3600"
-      - key: STARK_CACHE_DB
-        value: "stark_cache.sqlite3"

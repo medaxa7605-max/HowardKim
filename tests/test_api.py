@@ -1,41 +1,22 @@
-import os
-import tempfile
-import unittest
 from fastapi.testclient import TestClient
-import app as stark
+from doom_ai.main import app
 
-class ApiTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.NamedTemporaryFile(delete=False)
-        self.tmp.close()
-        stark.DB = self.tmp.name
-        stark.KEY = ""
-        stark.init_db()
-        self.client = TestClient(stark.app)
+def test_health():
+    response=TestClient(app).get("/api/v1/health")
+    assert response.status_code==200
+    assert response.json()["service"]=="PROJECT DOOM UNIFIED AI"
 
-    def tearDown(self):
-        self.client.close()
-        os.unlink(self.tmp.name)
+def test_agent_registry():
+    response=TestClient(app).get("/api/v1/agents")
+    assert response.status_code==200
+    assert response.json()["count"]==18
 
-    def test_health_does_not_expose_secret(self):
-        response = self.client.get("/api/health")
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(response.json()["genrank_key_configured"])
-        self.assertNotIn("GENRANK_API_KEY", response.text)
+def test_chat_disabled_by_default(monkeypatch):
+    monkeypatch.setattr("doom_ai.main.CHAT_ENABLED",False)
+    response=TestClient(app).post("/api/v1/chat",json={"message":"hello"})
+    assert response.status_code==503
+    assert response.json()["detail"]["code"]=="CHAT_DISABLED"
 
-    def test_rejects_unsupported_language(self):
-        response = self.client.get("/api/categories?language=xx")
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["detail"]["code"], "INVALID_LANGUAGE")
-
-    def test_missing_key_is_explicit_not_fake_data(self):
-        response = self.client.get("/api/search?q=Samsung&language=ko")
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json()["detail"]["code"], "GENRANK_KEY_MISSING")
-
-    def test_rejects_invalid_entity_identifier(self):
-        response = self.client.get("/api/entity/../../secrets/overview?language=ko")
-        self.assertIn(response.status_code, (400, 404))
-
-if __name__ == "__main__":
-    unittest.main()
+def test_rejects_extra_request_fields():
+    response=TestClient(app).post("/api/v1/chat",json={"message":"hello","admin":True})
+    assert response.status_code==422
