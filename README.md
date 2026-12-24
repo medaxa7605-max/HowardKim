@@ -231,3 +231,14 @@ SQLite storage on an ephemeral Render filesystem is not durable. The current Win
 - Release notes: [docs/STARK_SOLUTIONS_V5.2.0.md](docs/STARK_SOLUTIONS_V5.2.0.md)
 
 For durable hosted memory, provision PostgreSQL and set `STARK_V52_DATABASE_URL` in the host secret manager. Without it, V5.2 uses a local SQLite development database, which is not durable on ephemeral hosting. Keep `STARK_CHAT_ENABLED=false` until authentication and provider spending controls are reviewed.
+
+
+## STARK SOLUTIONS V5.3–V8.0
+The cumulative V5.3–V8.0 implementation adds:
+- V5.3: user-scoped device registration/revocation, one-time device secrets, signed HMAC heartbeat and nonce replay protection.
+- V6.0: Windows desktop capability manifest and approval-queue actions, retaining the local confirmation policy.
+- V7.0: research projects, hypothesis/method/outcome records, and user-scoped knowledge graph nodes/edges.
+- V8.0: unified web console at / and /v8, persistent multi-step agent workflows, and run history.
+- Legacy workspaces remain available at /v5 and /v52.
+
+See docs/STARK_SOLUTIONS_V5.3_TO_V8.0.md for architecture, APIs, deployment requirements and known limitations.
