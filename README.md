@@ -198,3 +198,24 @@ python -m unittest discover -s tests -v
 ```
 
 See [V4 development notes](docs/STARK_SOLUTIONS_V4.0.0.md).
+
+
+# STARK SOLUTIONS V5.1.0 — ALL-IN-ONE UNIFIED
+
+V5.1 adds authenticated user-scoped memory, specialist-agent delegation, an approval queue, audit events, and browser speech input while preserving V3/V4.
+
+- Unified web workspace: `/`
+- V3 brand intelligence: `/brand-intelligence`
+- V4 comparison: `/compare`
+- V5.1 session: `POST /api/v51/session`
+- V5.1 memory: `/api/v51/memory`
+- V5.1 multi-agent orchestration: `POST /api/v51/orchestrate`
+- V5.1 approval queue: `/api/v51/actions`
+- V5.1 audit: `/api/v51/audit`
+- V5.1 specification: [docs/STARK_SOLUTIONS_V5.1.0.md](docs/STARK_SOLUTIONS_V5.1.0.md)
+
+### Additional V5.1 secrets
+Configure `STARK_AUTH_BOOTSTRAP_KEY` and an independent `STARK_AUTH_SIGNING_SECRET` (at least 32 random characters) as server secrets. Configure `STARK_V51_DB` to a persistent storage path for durable memory. Keep `STARK_CHAT_ENABLED=false` until authenticated ingress, rate limiting, quotas and provider spend controls are configured.
+
+SQLite storage on an ephemeral Render filesystem is not durable. The current Windows bridge API is an approval queue only; no arbitrary command execution or PC control is enabled. A signed local companion is a separate next phase.
+
