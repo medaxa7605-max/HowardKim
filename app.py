@@ -16,8 +16,8 @@ KEY = os.getenv("GENRANK_API_KEY", "")
 DB = os.getenv("STARK_CACHE_DB", "stark_cache.sqlite3")
 TTL = max(60, min(int(os.getenv("STARK_CACHE_TTL", "3600")), 86400))
 LANGUAGES = {"ko", "en", "ja"}
-app = FastAPI(title="STARK SOLUTIONS | EARTH-1438", version="3.0.0",
-              description="Evidence-led brand intelligence powered by live GenRank.com measurements.")
+app = FastAPI(title="STARK SOLUTIONS | EARTH-1438", version="5.0.0",
+              description="Unified hybrid AI workspace with evidence-led GenRank intelligence.")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 def init_db():
@@ -83,11 +83,15 @@ def startup():
 
 @app.get("/")
 def home():
+    return FileResponse("static/v5.html")
+
+@app.get("/brand-intelligence", include_in_schema=False)
+def legacy_brand_intelligence():
     return FileResponse("static/index.html")
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","service":"STARK SOLUTIONS","version":"3.0.0",
+    return {"status":"ok","service":"STARK SOLUTIONS","version":"5.0.0",
             "genrank_key_configured":bool(KEY),"source":"GenRank.com",
             "cache_ttl_seconds":TTL}
 
