@@ -9,6 +9,7 @@ arbitrary code, filesystem access, registry access, or remote desktop control.
 import argparse
 import os
 import platform
+import subprocess
 import re
 import sqlite3
 import time
@@ -36,11 +37,16 @@ def validate_public_https_url(value):
     return value
 
 def validate_command(command):
-    if not isinstance(command,dict) or command.get("action") not in {"open_url","show_notification"}:
+    if not isinstance(command,dict) or command.get("action") not in {"open_url","show_notification","open_app"}:
         raise ValueError("Unsupported command")
     payload=command.get("payload") or {}
     if command["action"]=="open_url":
         return {"action":"open_url","payload":{"url":validate_public_https_url(payload.get("url"))}}
+    if command["action"]=="open_app":
+        app_name=payload.get("app")
+        if app_name not in {"notepad","calculator","paint"}:
+            raise ValueError("Application is not on the local allowlist")
+        return {"action":"open_app","payload":{"app":app_name}}
     title=payload.get("title","STARK SOLUTIONS")
     message=payload.get("message","")
     if not isinstance(title,str) or not isinstance(message,str) or not title or not message or len(title)>100 or len(message)>500:
@@ -53,7 +59,7 @@ def confirm_locally(command):
     root=tk.Tk()
     root.withdraw()
     action=command["action"]
-    detail=command["payload"].get("url") or (command["payload"]["title"]+": "+command["payload"]["message"])
+    detail=command["payload"].get("url") or command["payload"].get("app") or (command["payload"].get("title","")+": "+command["payload"].get("message",""))
     approved=messagebox.askyesno("STARK SOLUTIONS — Local Approval",
         "The server has a user-approved request.\n\nAction: "+action+"\n"+detail+
         "\n\nExecute this action on this Windows PC?")
@@ -64,6 +70,10 @@ def execute_allowlisted(command):
     command=validate_command(command)
     if command["action"]=="open_url":
         return bool(webbrowser.open(command["payload"]["url"],new=2))
+    if command["action"]=="open_app":
+        executable={"notepad":"notepad.exe","calculator":"calc.exe","paint":"mspaint.exe"}[command["payload"]["app"]]
+        subprocess.Popen([executable],shell=False)
+        return True
     import tkinter as tk
     from tkinter import messagebox
     root=tk.Tk()
