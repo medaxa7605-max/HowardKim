@@ -1,4 +1,4 @@
-"""STARK SOLUTIONS V5.1.0 ASGI entry point; V3 and V4 routes retained."""
+"""STARK SOLUTIONS V5.2.0 ASGI entry point; V3 and V4 routes retained."""
 from fastapi.responses import FileResponse
 from app import app
 from v4_routes import router as v4_router
@@ -12,7 +12,7 @@ app.include_router(v51_router)
 app.include_router(v52_router)
 
 @app.on_event("startup")
-def startup_v51():
+def startup_stark():
     init_v51_db()
     init_v52_db()
 
