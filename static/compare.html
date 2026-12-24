@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STARK INTELLIGENCE — 브랜드 증거 비교</title>
+<meta name="description" content="GenRank.com 실측 데이터를 사용해 두 브랜드의 동일 질문·동일 AI 표면 언급률 차이를 비교합니다.">
+<meta name="theme-color" content="#171714">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STARK INTELLIGENCE — Evidence Comparison">
+<meta property="og:description" content="두 브랜드의 AI 검색 가시성 차이를 실제 측정 근거로 비교합니다.">
+<meta property="og:image" content="/static/og.svg">
+<style>
+:root{color-scheme:dark;--bg:#171714;--panel:#20201c;--line:#45443d;--ink:#f3f0e8;--muted:#aaa79d;--accent:#e5a34b;--green:#9fc5a8;--red:#e29b8d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,"Noto Sans KR",system-ui,sans-serif}
+header,main,footer{max-width:1120px;margin:auto;padding-left:22px;padding-right:22px}header{padding-top:30px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.kicker{font-size:11px;letter-spacing:.2em;color:var(--accent)}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:8px 0}h2{font-size:19px;margin:0 0 12px}p,.muted{color:var(--muted)}main{padding-top:28px;padding-bottom:60px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:10px;margin:14px 0}
+form{display:grid;grid-template-columns:1fr 1fr auto auto;gap:9px}input,select,button{font:inherit;padding:12px;border-radius:6px;border:1px solid var(--line);background:#171714;color:var(--ink)}button{background:var(--accent);color:#1c1710;border:0;font-weight:750;cursor:pointer}button:disabled{opacity:.5}
+.status{margin-top:12px;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.brand{font-size:24px;font-weight:700}.stat{font-size:34px;font-weight:750;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.table-wrap{overflow-x:auto}.bar{height:7px;background:#44433d;border-radius:10px;overflow:hidden;min-width:90px}.bar>i{display:block;height:100%;background:var(--accent)}
+.hidden{display:none}.note{border-left:3px solid var(--accent);padding:10px 14px;background:#29271f;color:#e6dfcf}.source{font-size:12px;color:var(--muted)}a{color:var(--accent)}
+@media(max-width:760px){form{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header,main,footer{padding-left:14px;padding-right:14px}.panel{padding:15px}}
+</style></head>
+<body>
+<header><div class="kicker">EARTH-1438 / STARK INTELLIGENCE</div><h1>BRAND EVIDENCE<br>COMPARISON</h1><p>같은 질문, 같은 AI 표면에서 두 브랜드가 실제로 얼마나 언급됐는지 비교합니다.</p></header>
+<main>
+<section class="panel">
+<h2>비교 대상 선택</h2>
+<form id="form">
+<input id="left" minlength="2" maxlength="100" placeholder="첫 번째 브랜드 또는 도메인" required>
+<input id="right" minlength="2" maxlength="100" placeholder="두 번째 브랜드 또는 도메인" required>
+<select id="language" aria-label="데이터 언어"><option value="ko">한국어 지수</option><option value="en">북미 영어 지수</option><option value="ja">일본어 지수</option></select>
+<button id="run">실측 비교</button>
+</form>
+<div id="status" class="status" role="status">실제 GenRank.com API 응답을 사용합니다. 표본이 없으면 수치를 만들지 않습니다.</div>
+</section>
+<section id="results" class="hidden">
+<div class="grid"><div class="panel"><div class="kicker">BRAND A</div><div id="nameA" class="brand"></div><p id="weekA" class="source"></p></div><div class="panel"><div class="kicker">BRAND B</div><div id="nameB" class="brand"></div><p id="weekB" class="source"></p></div></div>
+<div class="panel"><h2>가장 큰 관찰 차이</h2><div id="headline" class="stat">—</div><p id="summary" class="muted"></p></div>
+<div class="panel"><h2>동일 질문별 AI 표면 비교</h2><div class="table-wrap" id="table"></div></div>
+<div class="panel"><h2>해석 원칙</h2><div id="caveat" class="note"></div><p class="source">출처: <a href="https://www.genrank.com/data/api" target="_blank" rel="noopener">GenRank.com API v2</a>. 언급률은 해당 질문·AI 표면의 mentions / trials로 계산합니다. 언어 지수는 서로 혼합하지 않습니다.</p></div>
+</section>
+<footer class="source">STARK SOLUTIONS V4.0.0 · EARTH-1438 · Developed by Kim Dojun</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function get(path){const r=await fetch(path);const d=await r.json().catch(()=>({}));if(!r.ok){const e=d.detail||d;throw Error(e.message||e.code||"요청 실패 ("+r.status+")")}return d}
+async function findBrand(query,language){const d=await get("/api/search?q="+encodeURIComponent(query)+"&language="+language);if(!d.entities?.length)throw Error("브랜드를 찾지 못했습니다: "+query);return d.entities[0]}
+function pct(x){return (x*100).toFixed(1)+"%"}
+$("form").addEventListener("submit",async ev=>{
+ ev.preventDefault();$("run").disabled=true;$("status").textContent="GenRank.com에서 두 브랜드의 실제 측정 자료를 확인하고 있습니다…";$("results").classList.add("hidden");
+ try{
+  const language=$("language").value;
+  const [a,b]=await Promise.all([findBrand($("left").value.trim(),language),findBrand($("right").value.trim(),language)]);
+  const d=await get("/api/compare?left_id="+encodeURIComponent(a.id)+"&right_id="+encodeURIComponent(b.id)+"&language="+language);
+  $("nameA").textContent=d.left_entity.name||a.name;$("nameB").textContent=d.right_entity.name||b.name;
+  $("weekA").textContent="측정 주차: "+(d.left_week||"응답 내 주차 확인 불가");$("weekB").textContent="측정 주차: "+(d.right_week||"응답 내 주차 확인 불가");
+  const max=d.questions[0]?.max_abs_gap;
+  $("headline").textContent=max==null?"비교 가능한 공통 질문 없음":(max*100).toFixed(1)+"%p";
+  $("summary").textContent="동일 질문과 동일 AI 표면을 모두 가진 "+d.matched_questions+"개 질문을 비교했습니다. 가장 큰 차이는 ""+(d.questions[0]?.question||"—")+""에서 관찰됐습니다.";
+  $("caveat").textContent=d.caveat;
+  $("table").innerHTML=d.questions.length?'<table><thead><tr><th>질문</th><th>AI 표면</th><th>브랜드 A</th><th>브랜드 B</th><th>차이(A−B)</th><th>표본 A/B</th></tr></thead><tbody>'+d.questions.flatMap(q=>q.models.map(m=>'<tr><td>'+esc(q.question)+'</td><td>'+esc(m.model_id)+'</td><td>'+pct(m.left.rate)+'</td><td>'+pct(m.right.rate)+'</td><td>'+((m.gap>=0?"+":"")+(m.gap*100).toFixed(1))+'%p</td><td>'+m.left.mentions+'/'+m.left.trials+' · '+m.right.mentions+'/'+m.right.trials+'</td></tr>')).join("")+'</tbody></table>':'<p class="muted">같은 질문과 AI 표면에서 비교 가능한 측정값이 없습니다. 이는 0%를 뜻하지 않습니다.</p>';
+  $("results").classList.remove("hidden");$("status").textContent="비교 완료 · 실제 GenRank.com 측정값 · 언어 지수 "+language;
+ }catch(e){$("status").textContent=e.message}finally{$("run").disabled=false}
+});
+</script></body></html>

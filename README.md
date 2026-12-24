@@ -135,3 +135,27 @@ A separate strategic research and engineering assistant profile is included in t
 The module is provider-agnostic. Configure a model adapter separately; no API
 credentials or endpoints are embedded in source. The supplied website has not
 been verified as connected to this repository or deployed from this branch.
+
+
+## V4.0.0 — Evidence Comparison
+
+V4 adds a second workflow without removing the original V3 brand visibility dashboard.
+
+- Comparison page: `/compare`
+- Comparison API: `GET /api/compare?left_id={id}&right_id={id}&language=ko|en|ja`
+- The comparison intersects only identical question slugs and model IDs.
+- Every displayed rate includes its sample counts (`mentions/trials`).
+- Missing samples are excluded rather than shown as zero.
+- Differences are descriptive observations, not causal explanations or quality rankings.
+
+### V4 deployment
+
+The Render Blueprint now starts `uvicorn app_v4:app --host 0.0.0.0 --port $PORT`. The V4 entry point imports and preserves the existing application, then registers the comparison API and page. Configure `GENRANK_API_KEY` as a server-side secret before live testing.
+
+Run tests:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+See [V4 development notes](docs/STARK_SOLUTIONS_V4.0.0.md).
