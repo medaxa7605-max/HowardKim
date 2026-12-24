@@ -39,8 +39,8 @@ Never put bootstrap keys, signing secrets, or provider keys in browser code or c
 - Session issuance currently uses a shared bootstrap secret. Add a rate-limited admin identity provider / user login and rotate secrets before public multi-user launch.
 - Signed bearer tokens are stored in the current browser tab's sessionStorage, not localStorage. Use HTTPS only and provide logout/token revocation in a production identity layer.
 - SQLite memory is suitable for local development and a persistent single-instance volume. Render's ephemeral filesystem can lose data on restart/redeploy. Do not promise durable cloud memory until a persistent disk or managed PostgreSQL backend is configured.
-- The approved-command queue is not a Windows controller. No shell, arbitrary Python, filesystem or registry execution is exposed. A signed, installed Windows companion with per-command allowlists, local confirmation and replay protection remains a separate deliverable.
-- Browser speech recognition depends on browser support and permission. It is not a background wake-word listener.
+- The approved-command queue is paired with `windows_bridge.py`, an opt-in Windows companion. It supports only public HTTPS URL opening and local notification display, requires a second local confirmation, and records completed command IDs to reduce replay after acknowledgement failures. It does not expose shell, arbitrary Python, filesystem, registry, or remote-desktop execution. Run it manually with `STARK_SERVER_URL` and `STARK_BRIDGE_TOKEN` after obtaining an authenticated session.
+- Browser speech recognition depends on browser support and permission. It is not a background wake-word listener. The local companion is a manually started polling process, not a background Windows service.
 - Multi-agent work is sequential and makes up to N+1 model calls; it can incur provider costs and latency.
 - Agent personas are role prompts sharing configured model providers, not independent foundation models.
 
@@ -48,7 +48,7 @@ Never put bootstrap keys, signing secrets, or provider keys in browser code or c
 Run: python -m unittest discover -s tests -v
 Tests cover legacy route retention, V5 health, signed session issuance, auth rejection, memory isolation and ownership, approval queue, action validation, orchestration safety gate, and audit isolation.
 
-## Deferred V5.2+ work
+## Windows bridge setup (limited actions)\n\n1. Install Python 3.11+ and run `pip install -r requirements.txt`.\n2. Configure `STARK_SERVER_URL=https://<your-service-host>` and `STARK_BRIDGE_TOKEN=<short-lived bearer token>` in the local Windows environment.\n3. Run `python windows_bridge.py`.\n4. Each approved action still triggers a local Windows confirmation dialog.\n5. Keep the token private; revoke by rotating the signing secret or allowing it to expire.\n\nThe current companion is intentionally limited to two low-risk actions. Do not add arbitrary command execution without a separate threat model, per-device enrollment, signed command envelopes, nonce/expiry checks, and a strict allowlist.\n\n## Deferred V5.2+ work
 - Managed user identity / OAuth and token revocation.
 - PostgreSQL-backed persistent memory, semantic retrieval (RAG), memory retention/export controls.
 - Windows companion installer, signed command protocol, per-action local confirmation, device pairing and audit.
