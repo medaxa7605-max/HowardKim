@@ -1,11 +1,17 @@
-"""STARK SOLUTIONS V5.0.0 ASGI entry point."""
+"""STARK SOLUTIONS V5.1.0 ASGI entry point; V3 and V4 routes retained."""
 from fastapi.responses import FileResponse
 from app import app
 from v4_routes import router as v4_router
 from v5_routes import router as v5_router, provider_status, AGENTS
+from v51_routes import router as v51_router, init_v51_db
 
 app.include_router(v4_router)
 app.include_router(v5_router)
+app.include_router(v51_router)
+
+@app.on_event("startup")
+def startup_v51():
+    init_v51_db()
 
 @app.get("/", include_in_schema=False)
 async def v5_home():
@@ -21,8 +27,10 @@ async def comparison_page():
 
 @app.get("/api/v5/health")
 async def v5_health():
-    return {"status":"ok","service":"STARK SOLUTIONS","version":"5.0.0",
-            "providers":provider_status()}
+    return {"status":"ok","service":"STARK SOLUTIONS","version":"5.1.0",
+            "providers":provider_status(),
+            "modules":{"multi_agent":True,"scoped_memory":True,"approval_queue":True,
+                       "windows_bridge":"approval queue only; local companion not yet installed"}}
 
 @app.get("/api/v5/agents")
 async def v5_agents():
