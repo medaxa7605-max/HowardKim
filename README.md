@@ -242,3 +242,7 @@ The cumulative V5.3–V8.0 implementation adds:
 - Legacy workspaces remain available at /v5 and /v52.
 
 See docs/STARK_SOLUTIONS_V5.3_TO_V8.0.md for architecture, APIs, deployment requirements and known limitations.
+
+### Automated Render deployment
+
+The GitHub Actions CI workflow now supports an optional Render deploy hook after compilation and unit tests pass. To activate it, add a Render Deploy Hook URL as the GitHub Actions repository secret `RENDER_DEPLOY_HOOK_URL`. Until that secret exists, CI reports deployment as skipped and does not expose or fabricate a production deployment. The Render service must already be linked to this repository and configured with the Blueprint in `render.yaml`. Keep `STARK_CHAT_ENABLED=false` until production authentication, rate limits and provider spending controls are verified.
