@@ -3,7 +3,7 @@ import os
 from typing import Literal
 import httpx
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 router = APIRouter()
 AGENTS = {
@@ -28,6 +28,13 @@ class ChatRequest(BaseModel):
  provider: Literal["auto","cloud","local"] = "auto"
  message: str = Field(min_length=1, max_length=12000)
  history: list[dict] = Field(default_factory=list, max_length=16)
+
+ @field_validator("message")
+ @classmethod
+ def reject_blank_message(cls, value):
+  if not value.strip():
+   raise ValueError("message must not be blank")
+  return value
 
 def provider_status():
  return {"cloud_configured":bool(os.getenv("STARK_CLOUD_API_KEY") and os.getenv("STARK_CLOUD_BASE_URL") and os.getenv("STARK_CLOUD_MODEL")),
