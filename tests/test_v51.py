@@ -14,7 +14,8 @@ class V51UnifiedTests(unittest.TestCase):
         os.environ["STARK_AUTH_BOOTSTRAP_KEY"]="test-bootstrap-secret"
         os.environ["STARK_AUTH_SIGNING_SECRET"]="test-signing-secret-that-is-long-enough-32chars"
         os.environ["STARK_CHAT_ENABLED"]="false"
-        v51_routes.init_v51_db()\n        cls.client=TestClient(app)
+        v51_routes.init_v51_db()
+        cls.client=TestClient(app)
 
     @classmethod
     def tearDownClass(cls):
