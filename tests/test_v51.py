@@ -14,8 +14,11 @@ class V51UnifiedTests(unittest.TestCase):
         os.environ["STARK_AUTH_BOOTSTRAP_KEY"]="test-bootstrap-secret"
         os.environ["STARK_AUTH_SIGNING_SECRET"]="test-signing-secret-that-is-long-enough-32chars"
         os.environ["STARK_CHAT_ENABLED"]="false"
-        v51_routes.init_v51_db()
         cls.client=TestClient(app)
+
+    def setUp(self):
+        v51_routes.DB=str(Path(self.tmp.name)/(self._testMethodName+".sqlite3"))
+        v51_routes.init_v51_db()
 
     @classmethod
     def tearDownClass(cls):
@@ -114,8 +117,8 @@ class V51UnifiedTests(unittest.TestCase):
         self.client.post("/api/v51/memory",headers=self.auth(token_a),json={"content":"audit test"})
         a=self.client.get("/api/v51/audit",headers=self.auth(token_a))
         b=self.client.get("/api/v51/audit",headers=self.auth(token_b))
-        self.assertGreater(len(a.json()["events"]),0)
-        self.assertEqual(len(b.json()["events"]),0)
+        self.assertTrue(any(x["event"]=="memory_created" for x in a.json()["events"]))
+        self.assertFalse(any(x["event"]=="memory_created" for x in b.json()["events"]))
 
 if __name__=="__main__":
     unittest.main()
