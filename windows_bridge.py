@@ -26,11 +26,13 @@ def validate_public_https_url(value):
     host=parsed.hostname.lower().rstrip(".")
     if host in {"localhost","localhost.localdomain"} or host.endswith(".localhost") or host.endswith(".local"):
         raise ValueError("Local hostnames are not allowed")
-    if re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}",host):
-        import ipaddress
+    import ipaddress
+    try:
         address=ipaddress.ip_address(host)
-        if not address.is_global:
-            raise ValueError("Private, loopback, and reserved IP addresses are not allowed")
+    except ValueError:
+        address=None
+    if address is not None and not address.is_global:
+        raise ValueError("Private, loopback, and reserved IP addresses are not allowed")
     return value
 
 def validate_command(command):
