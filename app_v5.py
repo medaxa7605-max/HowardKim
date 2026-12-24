@@ -1,4 +1,4 @@
-"""STARK SOLUTIONS V5.2.0 ASGI entry point; V3 and V4 routes retained."""
+"""STARK SOLUTIONS V8.0.0 unified ASGI entry point; V3-V7 routes retained."""
 from fastapi.responses import FileResponse
 from app import app
 from v4_routes import router as v4_router
