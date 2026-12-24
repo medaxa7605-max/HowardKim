@@ -4,36 +4,28 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app_v5:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /api/v5/health
+    startCommand: uvicorn app_v9:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v9/health
     envVars:
-      - key: GENRANK_API_KEY
+      - key: STARK_V9_CHAT_ENABLED
+        value: "false"
+      - key: STARK_V9_API_KEY
         sync: false
       - key: STARK_CLOUD_BASE_URL
-        sync: false
+        value: https://api.openai.com/v1
       - key: STARK_CLOUD_API_KEY
         sync: false
       - key: STARK_CLOUD_MODEL
         sync: false
       - key: STARK_LOCAL_BASE_URL
-        sync: false
+        value: http://127.0.0.1:11434
       - key: STARK_LOCAL_MODEL
+        value: qwen2.5:3b
+      - key: GENRANK_API_KEY
         sync: false
-      - key: STARK_CHAT_ENABLED
-        value: "false"
       - key: STARK_AUTH_BOOTSTRAP_KEY
         sync: false
       - key: STARK_AUTH_SIGNING_SECRET
         sync: false
-      - key: STARK_SESSION_TTL
-        value: "86400"
-      - key: STARK_V51_DB
-        value: "stark_v51.sqlite3"
       - key: STARK_V52_DATABASE_URL
         sync: false
-      - key: STARK_DEFAULT_PROVIDER
-        value: auto
-      - key: STARK_CACHE_TTL
-        value: "3600"
-      - key: STARK_CACHE_DB
-        value: "stark_cache.sqlite3"

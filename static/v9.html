@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>STARK UNIFIED AI — V9.0</title>
+<meta name="description" content="STARK INDUSTRIES × STARK SOLUTIONS unified multi-agent AI workspace.">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0e1b2b;--line:#23374e;--cyan:#56d7f5;--muted:#91a7bd;--text:#edf6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#173c56 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px max(20px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#07111fcc;position:sticky;top:0;backdrop-filter:blur(14px)}
+.brand{font-weight:800;letter-spacing:.12em;color:var(--cyan)}.version{font-size:12px;color:var(--muted)}
+main{max-width:1180px;margin:36px auto;padding:0 20px}.hero{padding:28px 0 34px}.eyebrow{color:var(--cyan);letter-spacing:.2em;font-size:11px;font-weight:700}.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.05;margin:12px 0}.hero p{color:var(--muted);max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:linear-gradient(145deg,#10243a,#0a1726);border:1px solid var(--line);border-radius:16px;padding:18px}.card h2{font-size:15px;margin:0 0 8px}.card p,.small{color:var(--muted);font-size:13px}.status{display:inline-flex;align-items:center;gap:8px;color:#a9f3c5;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#49d58b}
+section{margin:26px 0}.section-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.section-title h2{font-size:19px;margin:0}.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.agent{border:1px solid var(--line);background:#0d1b2b;border-radius:12px;padding:14px}.agent b{color:var(--cyan);font-size:13px}.agent small{display:block;color:var(--muted);margin-top:5px}
+.links{display:flex;gap:10px;flex-wrap:wrap}.links a{color:var(--cyan);text-decoration:none;border:1px solid var(--line);padding:9px 12px;border-radius:9px}
+footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);text-align:center;font-size:12px}
+</style></head>
+<body>
+<header><div class="brand">STARK UNIFIED AI</div><div class="version">EARTH-1438 · V9.0.0</div></header>
+<main>
+<div class="hero"><div class="eyebrow">STARK INDUSTRIES × STARK SOLUTIONS</div><h1>ONE CORE.<br>18 SPECIALISTS.</h1><p>연구, 엔지니어링, 프로젝트 운영을 하나의 통합 지능 플랫폼으로 연결합니다. 각 전문 비서는 독립된 역할을 유지하며 중앙 오케스트레이터를 통해 협업하도록 설계됩니다.</p><div class="status"><span class="dot"></span><span id="health">시스템 상태 확인 중...</span></div></div>
+<section class="grid">
+<div class="card"><h2>Central Intelligence</h2><p>전문 에이전트 레지스트리와 단계적 멀티 에이전트 아키텍처.</p></div>
+<div class="card"><h2>Hybrid AI Gateway</h2><p>Ollama 로컬 모델과 OpenAI 호환 클라우드 모델 어댑터.</p></div>
+<div class="card"><h2>Research & Engineering</h2><p>AI 연구, 알고리즘, 소프트웨어, 과학 및 기술 전략 지원.</p></div>
+<div class="card"><h2>Security by Default</h2><p>대화 API 기본 비활성화, 서버 비밀키 인증, 도구 실행 승인 원칙.</p></div>
+</section>
+<section><div class="section-title"><h2>AI ASSISTANT REGISTRY</h2><span class="small" id="count">불러오는 중...</span></div><div class="agents" id="agents"></div></section>
+<section class="card"><h2>Legacy Workspaces</h2><p>V3–V8 기능은 전환 기간 동안 별도 경로에서 유지됩니다.</p><div class="links"><a href="/legacy/brand-intelligence">Brand Intelligence</a><a href="/legacy/compare">Evidence Compare</a><a href="/legacy/v8">V8 Workspace</a><a href="/api/v9/docs">V9 API Docs</a></div></section>
+</main><footer>STARK UNIFIED AI V9.0 · Independent fan-inspired software project. Not affiliated with Marvel or its rights holders.</footer>
+<script>
+async function load(){try{const [h,a]=await Promise.all([fetch('/api/v9/health'),fetch('/api/v9/agents')]);if(!h.ok||!a.ok)throw Error('API unavailable');const health=await h.json(),data=await a.json();document.getElementById('health').textContent='API ONLINE · '+health.version+' · Chat '+(health.chat_enabled?'enabled':'disabled by default');document.getElementById('count').textContent=data.count+' registered assistants';document.getElementById('agents').innerHTML=data.agents.map(x=>'<article class="agent"><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.division)+' · '+escapeHtml(x.role)+'</small></article>').join('')}catch(e){document.getElementById('health').textContent='API 연결 실패 — 서버 상태를 확인하세요';document.getElementById('count').textContent='Registry unavailable'}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+load();
+</script></body></html>
