@@ -123,3 +123,12 @@ def get_graph(q:str="",limit:int=100,subject:str=Depends(current_subject)):
             rows=conn.execute(text("SELECT * FROM v7_edges WHERE subject=:s ORDER BY created_at DESC LIMIT 500"),{"s":subject}).mappings().all()
             edges=[dict(x) for x in rows if x["source_id"] in ids and x["target_id"] in ids]
     return {"nodes":[dict(x) for x in nodes],"edges":edges}
+
+@router.get("/api/v7/health")
+def v7_health(subject:str=Depends(current_subject)):
+    with db_session() as conn:
+        projects=conn.execute(text("SELECT COUNT(*) FROM v7_projects WHERE subject=:s"),{"s":subject}).scalar_one()
+        experiments=conn.execute(text("SELECT COUNT(*) FROM v7_experiments WHERE subject=:s"),{"s":subject}).scalar_one()
+        nodes=conn.execute(text("SELECT COUNT(*) FROM v7_nodes WHERE subject=:s"),{"s":subject}).scalar_one()
+        edges=conn.execute(text("SELECT COUNT(*) FROM v7_edges WHERE subject=:s"),{"s":subject}).scalar_one()
+    return {"version":"7.0.0","status":"ready","counts":{"projects":projects,"experiments":experiments,"knowledge_nodes":nodes,"knowledge_edges":edges}}
