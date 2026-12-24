@@ -126,7 +126,16 @@ class FutureVersionIntegrationTests(unittest.TestCase):
         headers=self.auth(self.token())
         self.assertEqual(self.client.get("/api/v53/security/policy",headers=headers).status_code,200)
         self.assertEqual(self.client.get("/api/v6/desktop/health",headers=headers).status_code,200)
+        self.assertEqual(self.client.get("/api/v7/health",headers=headers).json()["version"],"7.0.0")
         self.assertEqual(self.client.get("/api/v8/health",headers=headers).json()["version"],"8.0.0")
+
+    def test_v8_dashboard_is_served_at_root_and_version_route(self):
+        root=self.client.get("/")
+        versioned=self.client.get("/v8")
+        self.assertEqual(root.status_code,200)
+        self.assertEqual(versioned.status_code,200)
+        self.assertIn("STARK SOLUTIONS V8.0",root.text)
+        self.assertIn("UNIFIED WORKFLOW ENGINE",versioned.text)
 
 if __name__=="__main__":
     unittest.main()
