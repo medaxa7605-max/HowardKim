@@ -17,7 +17,7 @@ def startup_v51():
 async def v5_home():
     return FileResponse("static/v5.html")
 
-@app.get("/brand-intelligence", include_in_schema=False)
+@app.get("/v52", include_in_schema=False)\nasync def v52_home():\n    return FileResponse("static/v52.html")\n\n@app.get("/brand-intelligence", include_in_schema=False)
 async def brand_intelligence():
     return FileResponse("static/index.html")
 
