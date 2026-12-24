@@ -38,7 +38,7 @@ class V51UnifiedTests(unittest.TestCase):
     def test_health_reports_v51_integrated_modules(self):
         r=self.client.get("/api/v5/health")
         self.assertEqual(r.status_code,200)
-        self.assertEqual(r.json()["version"],"5.1.0")
+        self.assertEqual(r.json()["version"],"5.2.0")
         self.assertTrue(r.json()["modules"]["multi_agent"])
         self.assertTrue(r.json()["modules"]["scoped_memory"])
 
