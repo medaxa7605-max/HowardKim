@@ -135,7 +135,7 @@ class OrchestrateRequest(BaseModel):
         return cleaned
 
 class ActionProposal(BaseModel):
-    action: Literal["open_url","show_notification"]
+    action: Literal["open_url","show_notification","open_app"]
     payload: dict
     @field_validator("payload")
     @classmethod
@@ -244,6 +244,12 @@ def propose_action(req: ActionProposal, subject: str = Depends(current_subject))
         if not isinstance(title,str) or not isinstance(message,str) or len(title)>100 or not message or len(message)>500:
             raise HTTPException(400,detail={"code":"INVALID_ACTION","message":"알림 제목 또는 내용이 올바르지 않습니다."})
         payload={"title":title,"message":message}
+    elif req.action=="open_app":
+        app_name=payload.get("app","")
+        allowed={"notepad":"notepad.exe","calculator":"calc.exe","paint":"mspaint.exe"}
+        if app_name not in allowed:
+            raise HTTPException(400,detail={"code":"INVALID_ACTION","message":"허용된 앱은 notepad, calculator, paint입니다."})
+        payload={"app":app_name}
     now=int(time.time()); action_id=secrets.token_urlsafe(18)
     with closing(_db()) as db, db:
         db.execute("INSERT INTO action_requests(id,subject,action,payload,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",

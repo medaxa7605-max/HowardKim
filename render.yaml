@@ -21,7 +21,17 @@ services:
         sync: false
       - key: STARK_CHAT_ENABLED
         value: "false"
-      - key: STARK_AUTH_BOOTSTRAP_KEY\n        sync: false\n      - key: STARK_AUTH_SIGNING_SECRET\n        sync: false\n      - key: STARK_SESSION_TTL\n        value: "86400"\n      - key: STARK_V51_DB\n        value: "stark_v51.sqlite3"\n      - key: STARK_DEFAULT_PROVIDER
+      - key: STARK_AUTH_BOOTSTRAP_KEY
+        sync: false
+      - key: STARK_AUTH_SIGNING_SECRET
+        sync: false
+      - key: STARK_SESSION_TTL
+        value: "86400"
+      - key: STARK_V51_DB
+        value: "stark_v51.sqlite3"
+      - key: STARK_V52_DATABASE_URL
+        sync: false
+      - key: STARK_DEFAULT_PROVIDER
         value: auto
       - key: STARK_CACHE_TTL
         value: "3600"

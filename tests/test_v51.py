@@ -38,7 +38,7 @@ class V51UnifiedTests(unittest.TestCase):
     def test_health_reports_v51_integrated_modules(self):
         r=self.client.get("/api/v5/health")
         self.assertEqual(r.status_code,200)
-        self.assertEqual(r.json()["version"],"5.1.0")
+        self.assertEqual(r.json()["version"],"5.2.0")
         self.assertTrue(r.json()["modules"]["multi_agent"])
         self.assertTrue(r.json()["modules"]["scoped_memory"])
 
@@ -110,6 +110,15 @@ class V51UnifiedTests(unittest.TestCase):
             json={"task":"Analyze this architecture","agents":["TADASHI"],"provider":"auto"})
         self.assertEqual(r.status_code,503)
         self.assertEqual(r.json()["detail"]["code"],"CHAT_DISABLED")
+
+    def test_windows_app_proposal_is_allowlisted(self):
+        token=self.token()
+        ok=self.client.post("/api/v51/actions",headers=self.auth(token),
+            json={"action":"open_app","payload":{"app":"notepad"}})
+        self.assertEqual(ok.status_code,200,ok.text)
+        bad=self.client.post("/api/v51/actions",headers=self.auth(token),
+            json={"action":"open_app","payload":{"app":"powershell"}})
+        self.assertEqual(bad.status_code,400)
 
     def test_audit_events_are_user_scoped(self):
         token_a=self.token("dojun")

@@ -219,3 +219,15 @@ Configure `STARK_AUTH_BOOTSTRAP_KEY` and an independent `STARK_AUTH_SIGNING_SECR
 
 SQLite storage on an ephemeral Render filesystem is not durable. The current Windows bridge API is an approval queue only; no arbitrary command execution or PC control is enabled. A signed local companion is a separate next phase.
 
+
+## STARK SOLUTIONS V5.2 — Persistent Intelligence
+- Unified V5.2 console: `/v52`
+- PostgreSQL-backed persistent memory: `/api/v52/memory`
+- Memory retrieval/export: `GET /api/v52/memory?q=...`, `GET /api/v52/memory/export`
+- Parallel specialist agents: `POST /api/v52/orchestrate`
+- Persistent task history: `GET /api/v52/tasks`
+- Health: `GET /api/v52/health`
+- Offline Windows voice companion: `stark_voice.py` (optional packages in `voice-requirements.txt`)
+- Release notes: [docs/STARK_SOLUTIONS_V5.2.0.md](docs/STARK_SOLUTIONS_V5.2.0.md)
+
+For durable hosted memory, provision PostgreSQL and set `STARK_V52_DATABASE_URL` in the host secret manager. Without it, V5.2 uses a local SQLite development database, which is not durable on ephemeral hosting. Keep `STARK_CHAT_ENABLED=false` until authentication and provider spending controls are reviewed.

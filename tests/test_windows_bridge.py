@@ -22,6 +22,19 @@ class WindowsBridgeValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_command({"action":"run_shell","payload":{"command":"whoami"}})
 
+
+    def test_accepts_only_allowlisted_windows_apps(self):
+        command=validate_command({"action":"open_app","payload":{"app":"notepad"}})
+        self.assertEqual(command["payload"]["app"],"notepad")
+        with self.assertRaises(ValueError):
+            validate_command({"action":"open_app","payload":{"app":"powershell"}})
+
+    def test_accepts_only_allowlisted_windows_apps(self):
+        command=validate_command({"action":"open_app","payload":{"app":"notepad"}})
+        self.assertEqual(command["payload"]["app"],"notepad")
+        with self.assertRaises(ValueError):
+            validate_command({"action":"open_app","payload":{"app":"powershell"}})
+
     def test_accepts_bounded_notification(self):
         command=validate_command({"action":"show_notification","payload":{"title":"STARK","message":"Approved task"}})
         self.assertEqual(command["payload"]["title"],"STARK")
