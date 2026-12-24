@@ -1,3 +1,42 @@
+# STARK SOLUTIONS V5.0 — EARTH-1438
+
+**V5.0.0 unified hybrid intelligence workspace** is the new application entry point. It preserves the V3 GenRank brand intelligence dashboard and V4 evidence comparison workflow.
+
+- Main workspace: `/`
+- Brand intelligence (V3): `/brand-intelligence`
+- Evidence comparison (V4): `/compare`
+- V5 agent registry: `GET /api/v5/agents`
+- V5 health: `GET /api/v5/health`
+- V5 hybrid chat: `POST /api/v5/chat` (disabled by default until access controls are configured)
+- Development details: [docs/STARK_SOLUTIONS_V5.0.0.md](docs/STARK_SOLUTIONS_V5.0.0.md)
+
+## Hybrid AI configuration
+
+Cloud (OpenAI-compatible):
+- `STARK_CLOUD_BASE_URL`
+- `STARK_CLOUD_API_KEY`
+- `STARK_CLOUD_MODEL`
+
+Local (Ollama):
+- `STARK_LOCAL_BASE_URL`
+- `STARK_LOCAL_MODEL`
+
+Optional:
+- `STARK_DEFAULT_PROVIDER=auto|cloud|local`
+- `STARK_CHAT_ENABLED=false` (keep disabled on a public unauthenticated deployment)
+
+Do not commit API keys. A local Ollama server on a Windows PC is not automatically reachable from Render. Use a secure private tunnel/desktop bridge or run the backend locally.
+
+The 14 specialist names currently select role-specific system prompts through a shared provider gateway; they are not 14 separate autonomous model instances. Desktop control, arbitrary tool execution, long-term cross-device memory, and authenticated user accounts are not included in this initial V5 release.
+
+## Deployment
+
+Render Blueprint starts `uvicorn app_v5:app --host 0.0.0.0 --port $PORT`. Configure `GENRANK_API_KEY` to preserve live GenRank analytics. Configure cloud/local model environment variables to connect an AI provider. Keep `STARK_CHAT_ENABLED=false` until authentication, rate limiting, and spending limits are implemented.
+
+The existing `dualbirch8.chatgpt.site` URL is a separate hosted ChatGPT website. This repository cannot update that hosting surface automatically. Keeping the exact URL requires an integration or source-replacement capability from that host; otherwise the V5 backend deploys to the Render service URL.
+
+---
+
 # STARK SOLUTIONS V3.0 — EARTH-1438
 
 **제품 정의:** 브랜드·마케팅 담당자가 주간 점검에서 GenRank.com 실측 데이터를 사용해 AI 검색 내 브랜드 가시성, 질문별 공백, 카테고리 내 위치와 인용 출처를 파악하고 다음 콘텐츠·출처 개선 작업을 결정하는 브랜드 인텔리전스 플랫폼.
