@@ -23,6 +23,18 @@ class V5RouteTests(unittest.TestCase):
         self.assertTrue({"JARVIS","FRIDAY","EDITH","TADASHI","STARK","VISION"}.issubset(ids))
         self.assertGreaterEqual(len(ids),14)
 
+    def test_chat_is_disabled_by_default(self):
+        import os
+        old=os.environ.get("STARK_CHAT_ENABLED")
+        os.environ["STARK_CHAT_ENABLED"]="false"
+        try:
+            r=self.client.post("/api/v5/chat",json={"agent":"JARVIS","message":"hello","provider":"local"})
+            self.assertEqual(r.status_code,503)
+            self.assertEqual(r.json()["detail"]["code"],"CHAT_DISABLED")
+        finally:
+            if old is None: os.environ.pop("STARK_CHAT_ENABLED",None)
+            else: os.environ["STARK_CHAT_ENABLED"]=old
+
     def test_chat_rejects_unknown_agent(self):
         r=self.client.post("/api/v5/chat",json={"agent":"NOT_REAL","message":"hello","provider":"local"})
         self.assertEqual(r.status_code,400)
